@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rimberio Farm | Agriculture & Organic Marketplace</title>
+  <style>
+    :root { --primary:#1B4332; --primary-light:#2D6A4F; --accent:#52B788; --blue:#0077B6; --bg:#F8FAFC; --text:#1E293B; --muted:#64748B; --border:#E2E8F0; --danger:#DC2626; --shadow:0 4px 20px rgba(0,0,0,0.06); }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); line-height:1.6; }
+
+    /* Auth Overlay */
+    #authOverlay { position:fixed; inset:0; z-index:9999; background:linear-gradient(135deg,rgba(27,67,50,0.95),rgba(0,119,182,0.92)); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .auth-box { background:#fff; width:100%; max-width:400px; border-radius:18px; padding:30px; box-shadow:0 20px 50px rgba(0,0,0,0.25); }
+    .auth-tabs { display:flex; gap:8px; margin-bottom:18px; background:#F1F5F9; padding:5px; border-radius:10px; }
+    .auth-tab { flex:1; padding:9px; border:none; border-radius:8px; cursor:pointer; font-weight:600; background:transparent; color:var(--muted); }
+    .auth-tab.active { background:#fff; color:var(--primary); box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    .form-group { margin-bottom:13px; }
+    .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+    .form-group input, .form-group select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; outline:none; }
+    .form-group input:focus { border-color:var(--blue); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 16px; border-radius:10px; border:none; font-weight:600; cursor:pointer; transition:0.2s; font-size:14px; text-decoration:none; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-light); }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-blue:hover { background:#025E91; }
+    .btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text); }
+    .btn-block { width:100%; }
+    .otp-banner { background:#ECFDF5; border:1px dashed #10B981; color:#065F46; padding:10px 12px; border-radius:10px; font-size:13px; margin-bottom:14px; display:none; }
+
+    /* Navbar */
+    header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,0.96); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+    .nav-wrap { max-width:1320px; margin:auto; padding:13px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-size:22px; font-weight:800; color:var(--primary); text-decoration:none; }
+    .brand span { color:var(--blue); }
+    nav { display:flex; gap:20px; }
+    nav a { text-decoration:none; color:var(--text); font-weight:600; font-size:14px; }
+    nav a:hover { color:var(--blue); }
+    .cart-btn { position:relative; background:var(--primary); color:#fff; border:none; padding:9px 15px; border-radius:10px; font-weight:600; cursor:pointer; }
+    .cart-badge { position:absolute; top:-6px; right:-6px; background:var(--blue); color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; border-radius:99px; display:flex; align-items:center; justify-content:center; }
+
+    /* Hero */
+    .hero { background:linear-gradient(120deg,var(--primary) 0%,#2D6A4F 55%,var(--blue) 100%); color:#fff; padding:64px 20px; }
+    .hero-inner { max-width:1320px; margin:auto; display:grid; grid-template-columns:1.2fr 0.8fr; gap:32px; align-items:center; }
+    .hero h1 { font-size:clamp(2rem,4vw,3.1rem); line-height:1.15; margin-bottom:14px; }
+    .hero p { opacity:0.92; font-size:15.5px; margin-bottom:22px; max-width:580px; }
+    .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:22px; }
+    .stat-card { background:rgba(255,255,255,0.12); padding:14px; border-radius:12px; }
+    .stat-card strong { display:block; font-size:22px; }
+    .stat-card span { font-size:12px; opacity:0.85; }
+
+    /* Layout & Cards */
+    .container { max-width:1320px; margin:auto; padding:52px 20px; }
+    .section-title { font-size:28px; color:var(--primary); margin-bottom:6px; }
+    .section-sub { color:var(--muted); margin-bottom:24px; max-width:760px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+    .info-card { background:#fff; padding:26px; border-radius:16px; border:1px solid var(--border); box-shadow:var(--shadow); }
+
+    /* Timeline & Services */
+    .timeline { border-left:3px solid var(--accent); padding-left:18px; display:grid; gap:14px; margin-top:12px; }
+    .timeline-item strong { color:var(--primary); display:block; font-size:14px; }
+    .timeline-item span { font-size:13.5px; color:var(--muted); }
+    .service-icon { width:48px; height:48px; border-radius:12px; background:#ECFDF5; color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:14px; }
+    .service-list { margin-top:10px; padding-left:18px; font-size:13.5px; color:var(--muted); display:grid; gap:5px; }
+
+    /* Team */
+    .team-card { text-align:center; }
+    .team-photo { width:115px; height:115px; border-radius:50%; object-fit:cover; border:4px solid var(--accent); margin:0 auto 14px; display:block; background:#E2E8F0; }
+
+    /* Shop */
+    .shop-controls { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px; background:#fff; padding:14px; border-radius:14px; box-shadow:var(--shadow); }
+    .search-input { flex:1; min-width:220px; padding:10px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; outline:none; }
+    .cat-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+    .pill { padding:8px 14px; border-radius:99px; border:1.5px solid var(--border); background:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+    .pill.active, .pill:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(225px,1fr)); gap:16px; }
+    .product-card { background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--border); display:flex; flex-direction:column; transition:0.2s; }
+    .product-card:hover { transform:translateY(-3px); box-shadow:0 10px 22px rgba(0,0,0,0.08); }
+    .prod-img-wrap { height:165px; background:linear-gradient(135deg,#F1F5F9,#E2E8F0); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    .prod-img-wrap img { width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 0.35s ease; position:absolute; inset:0; }
+    .prod-img-wrap img.loaded { opacity:1; }
+    .prod-fallback { font-size:44px; z-index:0; }
+    .prod-cat-tag { position:absolute; top:8px; left:8px; z-index:2; background:rgba(27,67,50,0.88); color:#fff; font-size:11px; padding:2px 8px; border-radius:99px; font-weight:600; }
+    .prod-body { padding:13px; flex:1; display:flex; flex-direction:column; }
+    .prod-name { font-size:15px; font-weight:700; margin-bottom:3px; }
+    .prod-unit { font-size:12px; color:var(--muted); margin-bottom:10px; }
+    .prod-footer { margin-top:auto; display:flex; align-items:center; justify-content:space-between; }
+    .prod-price { font-size:17px; font-weight:800; color:var(--primary); }
+    .add-btn { background:var(--blue); color:#fff; border:none; padding:7px 12px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; }
+    .add-btn:hover { background:var(--primary); }
+
+    /* Cart & Paper Bill */
+    .drawer-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:500; display:none; justify-content:flex-end; }
+    .drawer { background:#fff; width:100%; max-width:450px; height:100%; display:flex; flex-direction:column; }
+    .drawer-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .drawer-body { flex:1; overflow-y:auto; padding:16px 20px; }
+    .cart-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+    .qty-ctrl { display:flex; align-items:center; gap:8px; }
+    .qty-ctrl button { width:26px; height:26px; border-radius:6px; border:1px solid var(--border); background:#F8FAFC; font-weight:700; cursor:pointer; }
+    .summary-box { background:#F8FAFC; padding:14px; border-radius:12px; margin-top:12px; font-size:14px; }
+    .summary-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+    .summary-row.total { font-size:16px; font-weight:800; color:var(--primary); border-top:1px dashed var(--border); padding-top:8px; margin-top:8px; }
+    .pin-status { font-size:12px; font-weight:600; margin-top:4px; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.7); z-index:600; display:none; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+    .paper-bill { background:#FFFDF7; width:100%; max-width:420px; padding:24px 20px; font-family:'Courier New',monospace; color:#111; box-shadow:0 20px 50px rgba(0,0,0,0.35); border-top:6px dashed #1B4332; border-bottom:6px dashed #1B4332; }
+    .bill-center { text-align:center; }
+    .bill-divider { border-top:1px dashed #444; margin:10px 0; }
+    .bill-table { width:100%; font-size:12px; border-collapse:collapse; }
+    .bill-table th, .bill-table td { text-align:left; padding:3px 0; }
+    .bill-table td:last-child, .bill-table th:last-child { text-align:right; }
+
+    footer { background:var(--primary); color:#E2E8F0; padding:42px 20px; margin-top:40px; }
+    .footer-inner { max-width:1320px; margin:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:26px; }
+    #toast { position:fixed; bottom:22px; right:22px; background:var(--primary); color:#fff; padding:11px 16px; border-radius:10px; font-size:14px; font-weight:600; display:none; z-index:9999; }
+    @media (max-width:820px) { .hero-inner { grid-template-columns:1fr; } nav { display:none; } }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH OVERLAY -->
+  <div id="authOverlay">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:24px; font-weight:800; color:var(--primary);">🌱 Rimberio <span style="color:var(--blue)">Farm</span></div>
+        <p style="font-size:13px; color:var(--muted);">Verify with OTP to continue</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+        <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
+      </div>
+      <div id="otpBanner" class="otp-banner"></div>
+      <div id="registerFields">
+        <div class="form-group"><label>Full Name</label><input type="text" id="authName" placeholder="Enter your full name" /></div>
+      </div>
+      <div class="form-group"><label>Mobile Number</label><input type="tel" id="authPhone" placeholder="Enter 10-digit mobile number" maxlength="15" /></div>
+      <div class="form-group" id="otpGroup" style="display:none;"><label>Enter OTP</label><input type="text" id="authOtpInput" placeholder="6-digit OTP" maxlength="6" /></div>
+      <button class="btn btn-blue btn-block" onclick="generateOTP()">Generate OTP</button>
+      <button class="btn btn-primary btn-block" id="verifyOtpBtn" style="display:none; margin-top:8px;" onclick="verifyOTP()">Verify & Enter</button>
+      <button class="btn btn-outline btn-block" style="margin-top:10px; font-size:12px;" onclick="guestLogin()">Continue as Guest</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">🌱 Rimberio <span>Farm</span></a>
+      <nav>
+        <a href="#shop">Shop</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#team">Team</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="userGreeting" style="font-size:13px; font-weight:600; color:var(--muted);"></span>
+        <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-badge" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Sustainable Indian Agriculture & Farm-Fresh Produce</h1>
+        <p>Direct from local farms to your kitchen. Explore fresh vegetables, seasonal fruits, heirloom grains, cold-pressed oils, and complete agricultural services—with free delivery on orders above ₹499.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#shop" class="btn" style="background:#fff; color:var(--primary);">Shop Now →</a>
+          <a href="#services" class="btn" style="background:rgba(255,255,255,0.16); color:#fff;">Explore Services</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card"><strong>150+</strong><span>Partner Farmers</span></div>
+          <div class="stat-card"><strong>₹499+</strong><span>Free Delivery</span></div>
+          <div class="stat-card"><strong>100%</strong><span>Traceable Harvest</span></div>
+        </div>
+      </div>
+      <div class="info-card" style="color:var(--text);">
+        <h3 style="color:var(--primary); margin-bottom:10px;">🌾 Why Choose Rimberio Farm?</h3>
+        <ul class="service-list">
+          <li><strong>Morning Harvest Dispatch:</strong> Produce is picked at dawn and delivered fresh the same day.</li>
+          <li><strong>Fair Farmer Pricing:</strong> Direct sourcing eliminates middlemen and guarantees honest market rates.</li>
+          <li><strong>Transparent GST Billing:</strong> Clear CGST (2.5%) & SGST (2.5%) invoices with instant digital checkout.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop" class="container">
+    <h2 class="section-title">Farm Marketplace</h2>
+    <p class="section-sub">Fresh daily harvests, pantry staples, organic seeds, and durable farming tools.</p>
+    <div class="shop-controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search vegetables, fruits, rice, spices, oils, tools..." oninput="renderProducts()" />
+      <select id="sortSelect" class="search-input" style="max-width:210px;" onchange="renderProducts()">
+        <option value="default">Sort: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    <div class="cat-pills" id="categoryPills"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- ABOUT & HISTORY -->
+  <section id="about" class="container" style="background:#fff; border-top:1px solid var(--border); border-bottom:1px solid var(--border); max-width:100%;">
+    <div style="max-width:1320px; margin:auto;">
+      <h2 class="section-title">About Rimberio Farm & Our History</h2>
+      <p class="section-sub">Bridging traditional Indian farming wisdom with modern agricultural science since 2016.</p>
+      <div class="grid-2">
+        <div class="info-card" style="background:var(--bg);">
+          <h3 style="color:var(--primary); margin-bottom:10px;">🌱 Who We Are</h3>
+          <p style="color:var(--muted); font-size:14.5px; margin-bottom:12px;">Rimberio Farm began as a 12-acre family-run organic vegetable plot on the outskirts of Coimbatore, Tamil Nadu. Today, we operate a thriving agricultural ecosystem connecting over 150 certified smallholder farms directly to urban households, restaurants, and home gardeners across South India.</p>
+          <p style="color:var(--muted); font-size:14.5px;">Every crop we grow follows regenerative soil principles—using vermicompost, Panchagavya bio-fertilizers, natural neem pest control, and rainwater harvesting. By cutting out multi-tier wholesale brokers, our farmers earn up to 35% more while families receive chemical-free produce at fair everyday prices.</p>
+        </div>
+        <div class="info-card" style="background:var(--bg);">
+          <h3 style="color:var(--blue); margin-bottom:10px;">📜 Our Journey & Milestones</h3>
+          <div class="timeline">
+            <div class="timeline-item"><strong>2016 – The First 12 Acres</strong><span>Started cultivating heirloom tomatoes, greens, and traditional millets using 100% organic compost.</span></div>
+            <div class="timeline-item"><strong>2019 – Farmer Cooperative Network</strong><span>Partnered with 60+ local farmers in the Western Ghats belt, introducing soil testing and drip irrigation.</span></div>
+            <div class="timeline-item"><strong>2022 – Cold-Pressed & Dairy Expansion</strong><span>Launched wood-pressed oil mills and A2 native cow dairy units to deliver pure, unadulterated staples.</span></div>
+            <div class="timeline-item"><strong>2025 – Direct-to-Home Digital Platform</strong><span>Expanded to 150+ partner farms with same-day doorstep delivery and full agri-advisory services.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:22px;">
+        <div class="info-card" style="border-top:4px solid var(--primary);">
+          <h3 style="color:var(--primary); margin-bottom:6px;">🎯 Our Vision</h3>
+          <p style="color:var(--muted); font-size:14.5px;">To build India's most trusted farm-to-table agricultural network where every household enjoys traceable, nutrient-rich food and every farmer achieves financial dignity through sustainable cultivation.</p>
+        </div>
+        <div class="info-card" style="border-top:4px solid var(--blue);">
+          <h3 style="color:var(--blue); margin-bottom:6px;">🚀 Our Mission</h3>
+          <p style="color:var(--muted); font-size:14.5px;">Eliminate supply chain waste with morning-harvest logistics, champion water-saving smart irrigation, and empower both commercial growers and urban terrace gardeners with quality seeds, tools, and training.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services" class="container">
+    <h2 class="section-title">Our Agriculture Services</h2>
+    <p class="section-sub">Comprehensive end-to-end agricultural solutions designed for farms, businesses, and home growers.</p>
+    <div class="grid-3">
+      <div class="info-card">
+        <div class="service-icon">🌿</div>
+        <h3 style="color:var(--primary);">Organic Crop Management</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">End-to-end seasonal planning and chemical-free cultivation support for higher, healthier yields.</p>
+        <ul class="service-list"><li>Multi-cropping & crop rotation calendars</li><li>Natural neem & bio-pest management</li><li>Organic certification documentation</li></ul>
+      </div>
+      <div class="info-card">
+        <div class="service-icon">💧</div>
+        <h3 style="color:var(--primary);">Smart Drip Irrigation</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">Precision water-saving irrigation layouts that cut water usage by up to 60% while boosting root health.</p>
+        <ul class="service-list"><li>Custom field & terrace drip installation</li><li>Automated timer & moisture sensor setup</li><li>Rainwater harvesting pond design</li></ul>
+      </div>
+      <div class="info-card">
+        <div class="service-icon">🧪</div>
+        <h3 style="color:var(--primary);">Soil Health & Lab Testing</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">Scientific soil diagnostics to restore microbial life and balance essential NPK micronutrients.</p>
+        <ul class="service-list"><li>pH, EC & organic carbon testing</li><li>Custom vermicompost & bio-fertilizer plans</li><li>Zero-tillage soil regeneration advice</li></ul>
+      </div>
+      <div class="info-card">
+        <div class="service-icon">🚚</div>
+        <h3 style="color:var(--primary);">Farm-to-Table Supply Chain</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">Direct procurement and temperature-controlled logistics for homes, hotels, and retail stores.</p>
+        <ul class="service-list"><li>Same-day dawn harvest dispatch</li><li>Bulk B2B restaurant & grocery contracts</li><li>Eco-friendly, zero-plastic crate delivery</li></ul>
+      </div>
+      <div class="info-card">
+        <div class="service-icon">🪴</div>
+        <h3 style="color:var(--primary);">Urban Terrace Gardening</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">Turn rooftops and balconies into lush, self-sustaining organic vegetable gardens.</p>
+        <ul class="service-list"><li>Complete grow-bag & cocopeat setup</li><li>Heirloom seed kits for year-round greens</li><li>Monthly maintenance & pruning visits</li></ul>
+      </div>
+      <div class="info-card">
+        <div class="service-icon">🎓</div>
+        <h3 style="color:var(--primary);">Agri-Consultation & Training</h3>
+        <p style="color:var(--muted); font-size:13.5px; margin-top:6px;">Hands-on workshops and one-on-one agronomy mentorship for new and transitioning farmers.</p>
+        <ul class="service-list"><li>On-farm organic transition bootcamps</li><li>Post-harvest grading & storage training</li><li>Direct market linkage & pricing strategy</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" class="container" style="padding-top:10px;">
+    <h2 class="section-title">Meet Our Best Team</h2>
+    <p class="section-sub">The dedicated leaders behind Rimberio Farm's quality and sustainability.</p>
+    <div class="grid-3">
+      <div class="info-card team-card">
+        <img class="team-photo" src="https://randomuser.me/api/portraits/men/32.jpg" alt="Alfredo Torres" />
+        <h3>Alfredo Torres</h3>
+        <p style="color:var(--blue); font-weight:600; font-size:13px; margin-bottom:8px;">Head of Agronomy & Operations</p>
+        <p style="color:var(--muted); font-size:13.5px;">Leads organic soil regeneration, crop rotation planning, and partnerships with 150+ local farmers.</p>
+      </div>
+      <div class="info-card team-card">
+        <img class="team-photo" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Olivia Wilson" />
+        <h3>Olivia Wilson</h3>
+        <p style="color:var(--blue); font-weight:600; font-size:13px; margin-bottom:8px;">Supply Chain & Quality Director</p>
+        <p style="color:var(--muted); font-size:13.5px;">Oversees dawn-harvest grading, cold-chain freshness checks, and same-day doorstep logistics.</p>
+      </div>
+      <div class="info-card team-card">
+        <img class="team-photo" src="https://randomuser.me/api/portraits/women/68.jpg" alt="Juliana Silva" />
+        <h3>Juliana Silva</h3>
+        <p style="color:var(--blue); font-weight:600; font-size:13px; margin-bottom:8px;">Sustainability & Customer Lead</p>
+        <p style="color:var(--muted); font-size:13.5px;">Drives zero-plastic packaging, urban terrace garden workshops, and customer experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-inner">
+      <div><h3 style="color:#fff; margin-bottom:8px;">🌱 Rimberio Farm India Pvt. Ltd.</h3><p style="font-size:13.5px; opacity:0.85;">Fresh agriculture, organic groceries, and sustainable farming services delivered across India.</p></div>
+      <div><h4 style="color:#fff; margin-bottom:8px;">📍 Registered Office</h4><p style="font-size:13.5px; opacity:0.9;">No. 42, Green Valley Agro Park, Avinashi Road,<br>Peelamedu, Coimbatore, Tamil Nadu - 641004, India<br>GSTIN: 33AABCR4821F1Z5</p></div>
+      <div><h4 style="color:#fff; margin-bottom:8px;">📞 Contact Us</h4><p style="font-size:13.5px; opacity:0.9;">Phone: +91 98422 54321 / +91 422 257 8910<br>Email: support@rimberiofarm.in<br>Hours: Mon – Sun, 6:00 AM – 9:00 PM IST</p></div>
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="drawer-backdrop" id="cartDrawer">
+    <div class="drawer">
+      <div class="drawer-header"><h3>🛒 Your Cart</h3><button class="btn btn-outline" style="padding:5px 11px;" onclick="closeCart()">✕</button></div>
+      <div class="drawer-body">
+        <div id="cartItemsList"></div>
+        <div id="checkoutSection" style="display:none; margin-top:16px;">
+          <h4 style="margin-bottom:10px; color:var(--primary);">📍 Delivery Address</h4>
+          <div class="form-group"><label>Full Name</label><input type="text" id="addrName" placeholder="Receiver's Name" /></div>
+          <div class="form-group"><label>Street / House No.</label><input type="text" id="addrStreet" placeholder="House No., Street, Area" /></div>
+          <div class="form-group"><label>Pincode</label><input type="text" id="addrPin" maxlength="6" placeholder="Enter 6-digit pincode" oninput="lookupPincode(this.value)" /><div id="pinStatus" class="pin-status"></div></div>
+          <div class="form-group"><label>City, State & Country</label><input type="text" id="addrCity" placeholder="Auto-filled from pincode" readonly style="background:#F1F5F9;" /></div>
+          <div class="summary-box" id="cartSummary"></div>
+          <button class="btn btn-primary btn-block" style="margin-top:12px; padding:12px;" onclick="generateVirtualBill()">🧾 Generate Virtual Bill & Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAPER BILL MODAL -->
+  <div class="modal-backdrop" id="billModal">
+    <div class="paper-bill">
+      <div class="bill-center">
+        <h3>RIMBERIO FARM MARKET</h3>
+        <div style="font-size:11px;">No. 42, Avinashi Rd, Coimbatore - 641004</div>
+        <div style="font-size:11px;">Ph: +91 98422 54321 | GSTIN: 33AABCR4821F1Z5</div>
+        <div style="font-size:12px; font-weight:bold; margin-top:5px;">*** TAX INVOICE ***</div>
+      </div>
+      <div class="bill-divider"></div>
+      <div id="billMeta" style="font-size:11.5px; line-height:1.5;"></div>
+      <div class="bill-divider"></div>
+      <table class="bill-table"><thead><tr><th>Item</th><th>Qty</th><th>Amt(₹)</th></tr></thead><tbody id="billItemsBody"></tbody></table>
+      <div class="bill-divider"></div>
+      <div id="billTotals" style="font-size:12.5px; line-height:1.7;"></div>
+      <div class="bill-divider"></div>
+      <div class="bill-center" style="font-size:11px; margin-bottom:14px;">Thank you for supporting local farmers!</div>
+      <div style="display:flex; gap:10px; font-family:'Segoe UI',sans-serif;">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeBillModal()">Close</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="openPaymentGatewayTab()">💳 Pay Now →</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    // 105 Unique Products mapped to exact Wikipedia article titles for real, accurate photos
+    // Format: [Name, Category, Unit, Price(₹), Icon, Wikipedia_Title]
+    const RAW_PRODUCTS = [
+      ["Fresh Red Tomato","Vegetables","1 kg",35,"🍅","Tomato"],["Nashik Red Onion","Vegetables","1 kg",40,"🧅","Onion"],["Farm Fresh Potato","Vegetables","1 kg",30,"🥔","Potato"],["Ooty Carrot","Vegetables","500 g",38,"🥕","Carrot"],["Green Capsicum","Vegetables","500 g",45,"🫑","Bell_pepper"],
+      ["Fresh Broccoli","Vegetables","1 pc",65,"🥦","Broccoli"],["Desi Cucumber","Vegetables","500 g",25,"🥒","Cucumber"],["Organic Spinach","Vegetables","1 bunch",22,"🥬","Spinach"],["Purple Brinjal","Vegetables","500 g",32,"🍆","Eggplant"],["Lady Finger","Vegetables","500 g",36,"🫛","Okra"],
+      ["Fresh Cauliflower","Vegetables","1 pc",42,"🥦","Cauliflower"],["Green Cabbage","Vegetables","1 pc",30,"🥬","Cabbage"],["Sweet Corn Cob","Vegetables","2 pcs",40,"🌽","Sweet_corn"],["Fresh Beetroot","Vegetables","500 g",28,"🍠","Beetroot"],["Green Peas","Vegetables","500 g",55,"🫛","Pea"],
+      ["French Beans","Vegetables","500 g",44,"🫛","Green_bean"],["White Radish","Vegetables","500 g",26,"🥕","Daikon"],["Bitter Gourd","Vegetables","500 g",34,"🥒","Momordica_charantia"],["Bottle Gourd","Vegetables","1 pc",35,"🥒","Calabash"],["Sweet Potato","Vegetables","500 g",40,"🍠","Sweet_potato"],
+      ["Kashmiri Red Apple","Fruits","1 kg",160,"🍎","Apple"],["Yelakki Banana","Fruits","1 dozen",75,"🍌","Banana"],["Alphonso Mango","Fruits","1 kg",240,"🥭","Mango"],["Nagpur Orange","Fruits","1 kg",90,"🍊","Orange_(fruit)"],["Green Seedless Grapes","Fruits","500 g",65,"🍇","Grape"],
+      ["Ruby Pomegranate","Fruits","1 kg",150,"🍎","Pomegranate"],["Sweet Watermelon","Fruits","1 pc",70,"🍉","Watermelon"],["Ripe Papaya","Fruits","1 pc",55,"🍈","Papaya"],["Fresh Pineapple","Fruits","1 pc",85,"🍍","Pineapple"],["Mahabaleshwar Strawberry","Fruits","250 g",110,"🍓","Strawberry"],
+      ["Green Kiwi","Fruits","3 pcs",95,"🥝","Kiwifruit"],["Pink Guava","Fruits","1 kg",80,"🍐","Guava"],["Sapota (Chikoo)","Fruits","500 g",50,"🥔","Manilkara_zapota"],["Sweet Lime (Mosambi)","Fruits","1 kg",85,"🍋","Citrus_limetta"],["Tender Coconut","Fruits","1 pc",48,"🥥","Coconut"],
+      ["Fresh Dragon Fruit","Fruits","1 pc",120,"🍓","Pitaya"],["Custard Apple","Fruits","500 g",90,"🍏","Sugar-apple"],["Green Pear","Fruits","500 g",95,"🍐","Pear"],
+      ["Aged Basmati Rice","Grains & Pulses","1 kg",135,"🌾","Basmati"],["Sona Masoori Rice","Grains & Pulses","1 kg",68,"🌾","White_rice"],["Organic Brown Rice","Grains & Pulses","1 kg",110,"🌾","Brown_rice"],["Chakki Wheat Atta","Grains & Pulses","5 kg",245,"🌾","Atta_flour"],["Toor Dal","Grains & Pulses","1 kg",165,"🫘","Pigeon_pea"],
+      ["Yellow Moong Dal","Grains & Pulses","1 kg",130,"🫘","Mung_bean"],["Chana Dal","Grains & Pulses","1 kg",95,"🫘","Chickpea"],["Urad Dal Whole","Grains & Pulses","1 kg",145,"🫘","Vigna_mungo"],["Red Masoor Dal","Grains & Pulses","1 kg",115,"🫘","Lentil"],["Kabuli Chana","Grains & Pulses","1 kg",140,"🫘","Chickpea"],
+      ["Kashmiri Rajma","Grains & Pulses","1 kg",155,"🫘","Kidney_bean"],["Organic Ragi Flour","Grains & Pulses","1 kg",78,"🌾","Eleusine_coracana"],["Jowar Flour","Grains & Pulses","1 kg",72,"🌾","Sorghum"],["Bajra Millet","Grains & Pulses","1 kg",65,"🌾","Pearl_millet"],["Rolled Oats","Grains & Pulses","500 g",110,"🥣","Rolled_oats"],["Foxtail Millet","Grains & Pulses","1 kg",125,"🌾","Foxtail_millet"],
+      ["A2 Desi Cow Milk","Dairy & Eggs","1 Litre",85,"🥛","Milk"],["Farm Fresh Curd","Dairy & Eggs","500 g",45,"🥣","Curd_(India)"],["Malai Fresh Paneer","Dairy & Eggs","200 g",95,"🧀","Paneer"],["Bilona A2 Cow Ghee","Dairy & Eggs","500 ml",680,"🍯","Ghee"],["Unsalted White Butter","Dairy & Eggs","200 g",120,"🧈","Butter"],["Spiced Buttermilk","Dairy & Eggs","500 ml",30,"🥛","Buttermilk"],
+      ["Free-Range Brown Eggs","Dairy & Eggs","6 pcs",72,"🥚","Egg_as_food"],["Country Chicken Eggs","Dairy & Eggs","6 pcs",90,"🥚","Chicken_egg"],["Cheddar Cheese Block","Dairy & Eggs","200 g",140,"🧀","Cheddar_cheese"],["Fresh Malai Cream","Dairy & Eggs","250 ml",70,"🥛","Cream"],["Sweet Lassi","Dairy & Eggs","250 ml",35,"🥛","Lassi"],["Unsweetened Khoya","Dairy & Eggs","250 g",110,"🧀","Khoa"],
+      ["Erode Turmeric Powder","Spices & Herbs","250 g",85,"🌶️","Turmeric"],["Guntur Chilli Powder","Spices & Herbs","250 g",110,"🌶️","Chili_powder"],["Coriander Powder","Spices & Herbs","250 g",75,"🌿","Coriander"],["Cumin Seeds (Jeera)","Spices & Herbs","200 g",120,"🌿","Cumin"],["Malabar Black Pepper","Spices & Herbs","100 g",115,"⚫","Black_pepper"],["Idukki Green Cardamom","Spices & Herbs","50 g",165,"🌿","Cardamom"],["Ceylon Cinnamon","Spices & Herbs","100 g",95,"🪵","Cinnamon"],
+      ["Whole Cloves","Spices & Herbs","50 g",80,"🌿","Clove"],["Mustard Seeds","Spices & Herbs","250 g",45,"🌿","Mustard_seed"],["Fenugreek Seeds","Spices & Herbs","250 g",50,"🌿","Fenugreek"],["Fresh Ginger Root","Spices & Herbs","250 g",42,"🫚","Ginger"],["Desi Garlic Bulbs","Spices & Herbs","250 g",60,"🧄","Garlic"],["Fresh Curry Leaves","Spices & Herbs","1 bunch",15,"🌿","Curry_tree"],["Fresh Mint Leaves","Spices & Herbs","1 bunch",18,"🌿","Mentha"],
+      ["Wood-Pressed Groundnut Oil","Oils & Sweeteners","1 Litre",260,"🫗","Peanut_oil"],["Cold-Pressed Coconut Oil","Oils & Sweeteners","1 Litre",320,"🥥","Coconut_oil"],["Kachi Ghani Mustard Oil","Oils & Sweeteners","1 Litre",210,"🫗","Mustard_oil"],["Cold-Pressed Gingelly Oil","Oils & Sweeteners","1 Litre",360,"🫗","Sesame_oil"],["Wild Forest Raw Honey","Oils & Sweeteners","500 g",340,"🍯","Honey"],
+      ["Organic Palm Jaggery","Oils & Sweeteners","500 g",145,"🟤","Jaggery"],["Sugarcane Jaggery Powder","Oils & Sweeteners","1 kg",110,"🟤","Panela"],["Nilgiri Green Tea","Oils & Sweeteners","250 g",190,"🍵","Green_tea"],["Coorg Filter Coffee","Oils & Sweeteners","250 g",175,"☕","Indian_filter_coffee"],["Extra Virgin Olive Oil","Oils & Sweeteners","500 ml",480,"🫒","Olive_oil"],
+      ["Heirloom Tomato Seeds","Seeds & Gardening","50 seeds",45,"🌱","Seed"],["Coriander Grow Seeds","Seeds & Gardening","100 g",40,"🌱","Coriander"],["Marigold Flower Seeds","Seeds & Gardening","50 seeds",55,"🌼","Tagetes"],["Organic Vermicompost","Seeds & Gardening","5 kg",160,"🪴","Vermicompost"],["Coco Peat Block","Seeds & Gardening","1 kg",95,"🧱","Coir"],["Neem Oil Spray","Seeds & Gardening","250 ml",150,"🧴","Neem_oil"],["Panchagavya Bio-Fertilizer","Seeds & Gardening","1 Litre",180,"🧪","Fertilizer"],["HDPE Grow Bag (12x12)","Seeds & Gardening","Pack of 3",210,"🪴","Flowerpot"],
+      ["Steel Hand Trowel","Farm Tools","1 pc",145,"🛠️","Trowel"],["Bypass Pruning Shears","Farm Tools","1 pc",290,"✂️","Pruning_shears"],["2L Pressure Sprayer","Farm Tools","1 pc",320,"🚿","Sprayer"],["5L Watering Can","Farm Tools","1 pc",260,"🚿","Watering_can"],["Heavy Duty Farm Gloves","Farm Tools","1 pair",130,"🧤","Gardening_gloves"],["3-Prong Hand Cultivator","Farm Tools","1 pc",175,"🛠️","Cultivator"],["Drip Irrigation Starter Kit","Farm Tools","10 Plants",450,"💧","Drip_irrigation"]
+    ];
+    const PRODUCTS = RAW_PRODUCTS.map((p, idx) => ({ id:idx+1, name:p[0], cat:p[1], unit:p[2], price:p[3], icon:p[4], wiki:p[5] }));
+    const LOCAL_PINCODES = { "641008":"Coimbatore, Tamil Nadu, India", "641001":"Coimbatore, Tamil Nadu, India", "641004":"Peelamedu, Coimbatore, Tamil Nadu, India", "600001":"Chennai, Tamil Nadu, India", "560001":"Bengaluru, Karnataka, India", "400001":"Mumbai, Maharashtra, India", "110001":"New Delhi, Delhi, India", "500001":"Hyderabad, Telangana, India" };
+
+    // Real Image Loader with Memory Cache & IntersectionObserver
+    const wikiImageCache = {};
+    async function loadRealImage(imgEl, wikiTitle) {
+      if (wikiImageCache[wikiTitle]) {
+        imgEl.src = wikiImageCache[wikiTitle];
+        imgEl.classList.add("loaded");
+        return;
+      }
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const url = data.thumbnail?.source || data.originalimage?.source;
+        if (url) {
+          wikiImageCache[wikiTitle] = url;
+          imgEl.src = url;
+          imgEl.onload = () => imgEl.classList.add("loaded");
+        }
+      } catch {}
+    }
+
+    const imgObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          loadRealImage(img, img.dataset.wiki);
+          obs.unobserve(img);
+        }
+      });
+    }, { rootMargin: "200px" });
+
+    let cart = [], selectedCategory = "All", generatedOtp = null, authMode = "register", lastBillData = null;
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabRegister").classList.toggle("active", mode==="register");
+      document.getElementById("tabLogin").classList.toggle("active", mode==="login");
+      document.getElementById("registerFields").style.display = mode==="register" ? "block" : "none";
+      document.getElementById("otpGroup").style.display = "none";
+      document.getElementById("verifyOtpBtn").style.display = "none";
+      document.getElementById("otpBanner").style.display = "none";
+    }
+    function generateOTP() {
+      const phone = document.getElementById("authPhone").value.trim(), name = document.getElementById("authName").value.trim();
+      if (authMode==="register" && !name) return showToast("Please enter your full name.");
+      if (phone.length < 10) return showToast("Enter a valid 10-digit mobile number.");
+      generatedOtp = Math.floor(100000 + Math.random()*900000).toString();
+      const b = document.getElementById("otpBanner");
+      b.style.display = "block";
+      b.innerHTML = `📲 Your OTP is <strong style="font-size:16px; letter-spacing:2px;">${generatedOtp}</strong>`;
+      document.getElementById("otpGroup").style.display = "block";
+      document.getElementById("verifyOtpBtn").style.display = "inline-flex";
+      showToast("OTP generated!");
+    }
+    function verifyOTP() {
+      if (document.getElementById("authOtpInput").value.trim() !== generatedOtp) return showToast("Invalid OTP.");
+      const name = document.getElementById("authName").value.trim() || "Customer";
+      document.getElementById("authOverlay").style.display = "none";
+      document.getElementById("userGreeting").textContent = `Hi, ${name}`;
+      document.getElementById("addrName").value = name;
+      showToast(`Welcome, ${name}!`);
+    }
+    function guestLogin() {
+      document.getElementById("authOverlay").style.display = "none";
+      document.getElementById("userGreeting").textContent = "Hi, Guest";
+    }
+
+    function initShop() {
+      const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+      document.getElementById("categoryPills").innerHTML = cats.map(c => `<button class="pill ${c===selectedCategory?'active':''}" onclick="selectCategory('${c}')">${c}</button>`).join("");
+      renderProducts();
+    }
+    function selectCategory(cat) { selectedCategory = cat; initShop(); }
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.toLowerCase(), sort = document.getElementById("sortSelect").value;
+      let list = PRODUCTS.filter(p => (selectedCategory==="All" || p.cat===selectedCategory) && (p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)));
+      if (sort==="low") list.sort((a,b)=>a.price-b.price);
+      if (sort==="high") list.sort((a,b)=>b.price-a.price);
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = list.length ? list.map(p => `
+        <div class="product-card">
+          <div class="prod-img-wrap">
+            <span class="prod-cat-tag">${p.cat}</span>
+            <div class="prod-fallback">${p.icon}</div>
+            <img data-wiki="${p.wiki}" alt="${p.name}" />
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-unit">Pack: ${p.unit}</div>
+            <div class="prod-footer"><div class="prod-price">₹${p.price}</div><button class="add-btn" onclick="addToCart(${p.id})">+ Add</button></div>
+          </div>
+        </div>`).join("") : `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:24px;">No products found.</p>`;
+      grid.querySelectorAll("img[data-wiki]").forEach(img => imgObserver.observe(img));
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find(p => p.id===id), ex = cart.find(c => c.id===id);
+      if (ex) ex.qty++; else cart.push({...prod, qty:1});
+      updateCartUI(); showToast(`Added ${prod.name}`);
+    }
+    function changeQty(id, d) {
+      const item = cart.find(c => c.id===id);
+      if (!item) return;
+      item.qty += d;
+      if (item.qty <= 0) cart = cart.filter(c => c.id!==id);
+      updateCartUI();
+    }
+    function calculateTotals() {
+      const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0), delivery = subtotal > 499 ? 0 : 50;
+      const cgst = +(subtotal*0.025).toFixed(2), sgst = +(subtotal*0.025).toFixed(2);
+      return { subtotal, delivery, cgst, sgst, grandTotal: +(subtotal+delivery+cgst+sgst).toFixed(2) };
+    }
+    function updateCartUI() {
+      document.getElementById("cartCount").textContent = cart.reduce((s,i)=>s+i.qty, 0);
+      const listEl = document.getElementById("cartItemsList"), chkEl = document.getElementById("checkoutSection");
+      if (!cart.length) { listEl.innerHTML = `<p style="text-align:center; color:var(--muted); padding:28px 0;">Your cart is empty.</p>`; chkEl.style.display="none"; return; }
+      chkEl.style.display = "block";
+      listEl.innerHTML = cart.map(i => `<div class="cart-item"><div><div style="font-weight:700; font-size:14px;">${i.icon} ${i.name}</div><div style="font-size:12px; color:var(--muted);">₹${i.price} × ${i.qty} (${i.unit})</div></div><div class="qty-ctrl"><button onclick="changeQty(${i.id},-1)">−</button><span>${i.qty}</span><button onclick="changeQty(${i.id},1)">+</button></div></div>`).join("");
+      const t = calculateTotals();
+      document.getElementById("cartSummary").innerHTML = `
+        <div class="summary-row"><span>Subtotal</span><span>₹${t.subtotal.toFixed(2)}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>${t.delivery===0?'<strong style="color:#059669">FREE</strong>':'₹50.00'}</span></div>
+        <div class="summary-row"><span>CGST (2.5%)</span><span>₹${t.cgst.toFixed(2)}</span></div>
+        <div class="summary-row"><span>SGST (2.5%)</span><span>₹${t.sgst.toFixed(2)}</span></div>
+        <div class="summary-row total"><span>Grand Total</span><span>₹${t.grandTotal.toFixed(2)}</span></div>`;
+    }
+    async function lookupPincode(pin) {
+      const st = document.getElementById("pinStatus"), city = document.getElementById("addrCity");
+      if (pin.length < 6) { st.textContent=""; city.value=""; return; }
+      if (!/^\d{6}$/.test(pin)) { st.style.color="var(--danger)"; st.textContent="Enter a valid 6-digit pincode."; return; }
+      if (LOCAL_PINCODES[pin]) { city.value=LOCAL_PINCODES[pin]; st.style.color="var(--primary)"; st.textContent="✔ "+LOCAL_PINCODES[pin]; return; }
+      st.style.color="var(--blue)"; st.textContent="Verifying pincode...";
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`), data = await res.json();
+        if (data[0].Status==="Success" && data[0].PostOffice?.length) {
+          const po = data[0].PostOffice[0];
+          city.value = `${po.District}, ${po.State}, India`;
+          st.style.color="var(--primary)"; st.textContent="✔ "+city.value;
+        } else { st.style.color="var(--danger)"; st.textContent="Pincode not found."; city.value=""; }
+      } catch { st.style.color="var(--muted)"; st.textContent="Unable to verify online."; }
+    }
+    function openCart() { document.getElementById("cartDrawer").style.display="flex"; updateCartUI(); }
+    function closeCart() { document.getElementById("cartDrawer").style.display="none"; }
+
+    function generateVirtualBill() {
+      const name = document.getElementById("addrName").value.trim(), street = document.getElementById("addrStreet").value.trim(), pin = document.getElementById("addrPin").value.trim(), city = document.getElementById("addrCity").value.trim();
+      if (!name || !street || !pin || !city) return showToast("Please complete your delivery address and pincode.");
+      const totals = calculateTotals(), invoiceNo = "RF-"+Math.floor(100000+Math.random()*900000), dateStr = new Date().toLocaleString("en-IN");
+      lastBillData = { invoiceNo, totals };
+      document.getElementById("billMeta").innerHTML = `<strong>Bill No:</strong> ${invoiceNo}<br><strong>Date:</strong> ${dateStr}<br><strong>Customer:</strong> ${name}<br><strong>Address:</strong> ${street}, ${city} - ${pin}`;
+      document.getElementById("billItemsBody").innerHTML = cart.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${(i.price*i.qty).toFixed(2)}</td></tr>`).join("");
+      document.getElementById("billTotals").innerHTML = `
+        <div style="display:flex;justify-content:space-between;"><span>Subtotal:</span><span>₹${totals.subtotal.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Delivery:</span><span>${totals.delivery===0?'FREE':'₹50.00'}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>CGST @ 2.5%:</span><span>₹${totals.cgst.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>SGST @ 2.5%:</span><span>₹${totals.sgst.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:14px;border-top:1px dashed #444;padding-top:5px;margin-top:5px;"><span>NET PAYABLE:</span><span>₹${totals.grandTotal.toFixed(2)}</span></div>`;
+      closeCart(); document.getElementById("billModal").style.display="flex";
+    }
+    function closeBillModal() { document.getElementById("billModal").style.display="none"; }
+
+    function openPaymentGatewayTab() {
+      if (!lastBillData) return;
+      const win = window.open("", "_blank");
+      if (!win) return showToast("Please allow pop-ups to open the Payment Gateway.");
+      const amt = lastBillData.totals.grandTotal.toFixed(2), inv = lastBillData.invoiceNo;
+      win.document.open();
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Secure Pay | ${inv}</title><style>
+        body{font-family:'Segoe UI',sans-serif;background:#F1F5F9;margin:0;padding:24px;color:#1E293B}
+        .card{max-width:500px;margin:auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 15px 40px rgba(0,0,0,.12)}
+        .hdr{background:linear-gradient(120deg,#1B4332,#0077B6);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+        .timer{background:rgba(255,255,255,.18);padding:8px 14px;border-radius:10px;font-weight:800;font-size:16px}
+        .body{padding:22px}.tabs{display:flex;gap:8px;margin-bottom:16px}
+        .tab{flex:1;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+        .tab.active{background:#1B4332;color:#fff;border-color:#1B4332}.pane{display:none}.pane.active{display:block}
+        input,select{width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:9px;margin:5px 0 12px;box-sizing:border-box}
+        .btn{width:100%;padding:12px;border:none;border-radius:10px;background:#0077B6;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+        .qr{text-align:center;padding:14px;border:1.5px dashed #94A3B8;border-radius:12px;margin-bottom:12px}
+        .msg{display:none;text-align:center;padding:34px 20px}
+      </style></head><body><div class="card">
+        <div class="hdr"><div><div style="font-size:12px;opacity:.85">Rimberio Secure Pay • ${inv}</div><div style="font-size:24px;font-weight:800">₹${amt}</div></div><div class="timer" id="tm">⏱ 10:00</div></div>
+        <div class="body" id="pc">
+          <div class="tabs"><button class="tab active" onclick="sp('upi',this)">📱 UPI / QR</button><button class="tab" onclick="sp('card',this)">💳 Card</button><button class="tab" onclick="sp('cod',this)">💵 COD</button></div>
+          <div id="p-upi" class="pane active"><div class="qr"><div style="font-size:13px;font-weight:700;margin-bottom:8px">Scan with GPay / PhonePe / Paytm</div><canvas id="qr" width="152" height="152"></canvas><div style="font-size:12px;color:#64748B;margin-top:6px">UPI ID: <strong>rimberiofarm@okicici</strong></div></div><input placeholder="Or enter UPI ID (name@upi)"/><button class="btn" onclick="done('UPI')">Verify & Pay ₹${amt}</button></div>
+          <div id="p-card" class="pane"><select><option>Debit Card</option><option>Credit Card</option></select><input placeholder="Card Number" maxlength="19"/><div style="display:flex;gap:10px"><input placeholder="MM/YY" maxlength="5"/><input type="password" placeholder="CVV" maxlength="3"/></div><button class="btn" onclick="done('Card')">Pay ₹${amt}</button></div>
+          <div id="p-cod" class="pane"><p style="background:#F8FAFC;padding:14px;border-radius:10px;font-size:14px">Pay <strong>₹${amt}</strong> in cash or UPI upon delivery.</p><button class="btn" onclick="done('Cash on Delivery')">Confirm COD Order</button></div>
+        </div>
+        <div class="msg" id="exp" style="color:#DC2626"><div style="font-size:44px">⏰</div><h2>Payment Expired</h2><p style="color:#64748B">The 10-minute session ended. Please generate a new bill.</p></div>
+        <div class="msg" id="ok" style="color:#059669"><div style="font-size:48px">✅</div><h2>Payment Successful!</h2><p id="okm" style="color:#475569"></p><button class="btn" style="background:#1B4332;margin-top:12px" onclick="window.close()">Close Tab</button></div>
+      </div><script>
+        const c=document.getElementById('qr').getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,152,152);c.fillStyle='#111';
+        for(let y=0;y<19;y++)for(let x=0;x<19;x++)if((x<5&&y<5)||(x>13&&y<5)||(x<5&&y>13)){if(x%4==0||y%4==0||(x==2&&y==2)||(x==16&&y==2)||(x==2&&y==16))c.fillRect(x*8,y*8,8,8);}else if(Math.random()>.48)c.fillRect(x*8,y*8,8,8);
+        function sp(id,b){document.querySelectorAll('.pane').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');b.classList.add('active');}
+        let s=600,iv=setInterval(()=>{s--;document.getElementById('tm').textContent='⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(iv);document.getElementById('pc').style.display='none';document.getElementById('exp').style.display='block';}},1000);
+        function done(m){clearInterval(iv);document.getElementById('pc').style.display='none';document.getElementById('ok').style.display='block';document.getElementById('okm').innerHTML='Order <strong>${inv}</strong> (₹${amt}) confirmed via <strong>'+m+'</strong>.';}
+      <\/script></body></html>`);
+      win.document.close(); closeBillModal();
+    }
+    function showToast(msg) { const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(window._tt); window._tt=setTimeout(()=>t.style.display="none",2400); }
+    initShop();
+  </script>
+</body>
+</html>
